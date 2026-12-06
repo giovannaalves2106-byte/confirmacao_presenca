@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14243a">
+<title>Confirmação de presença | Giovanna &amp; Guilherme</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#14243a;--blue:#263e5d;--bg:#f3f5f8;--text:#26313e;--muted:#77808b;--border:#e4e7eb;--green:#246b4b;--red:#9b3d3d;--pale:#edf1f6}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#edf1f6 0%,#f7f8fa 360px);color:var(--text);font-family:Arial,sans-serif;line-height:1.55}
+header{background:var(--navy);color:#fff;text-align:center;padding:42px 18px 38px;position:relative;overflow:hidden}
+header:after{content:"";display:block;width:74px;height:1px;background:#b9c7d8;margin:19px auto 0;opacity:.8}
+header h1{font-family:Georgia,serif;font-weight:normal;font-size:clamp(29px,5vw,40px);letter-spacing:.3px;margin:0 0 8px}
+header p{margin:0;opacity:.88;letter-spacing:2px;font-size:13px}
+main{width:min(620px,92%);margin:30px auto 50px}
+.card{background:#fff;border:1px solid rgba(20,36,58,.06);border-radius:17px;padding:27px;margin-bottom:19px;box-shadow:0 8px 28px rgba(20,36,58,.07)}
+h2{font-family:Georgia,serif;font-size:26px;font-weight:normal;color:var(--navy);margin:0 0 10px}
+p{margin:7px 0}
+.muted{font-size:14px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px;color:var(--navy)}
+input{width:100%;padding:15px;border:1px solid var(--border);border-radius:10px;font-size:16px;text-transform:uppercase;background:#fcfdff}
+input:focus{outline:2px solid #c7d3e1;border-color:#8296ae}
+button{border:0;border-radius:10px;padding:14px 18px;background:var(--navy);color:#fff;font-size:15px;font-weight:bold;cursor:pointer;transition:background .2s,transform .2s}
+button:hover{background:var(--blue)}
+button:active{transform:scale(.99)}
+button:disabled{opacity:.55;cursor:wait}
+button.full{width:100%;margin-top:14px}
+#statusMessage{min-height:22px;font-size:14px;color:var(--blue);white-space:pre-wrap;margin-top:13px}
+.person{padding:20px 0;border-bottom:1px solid var(--border)}
+.person:last-child{border-bottom:0}
+.person-name{font-weight:bold;color:var(--navy);font-size:17px}
+.person-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.table-highlight{display:flex;align-items:center;gap:15px;background:linear-gradient(135deg,#f2f5f9,#e9eef5);border:1px solid #dce4ed;border-radius:14px;padding:14px 16px;margin:14px 0 15px}
+.table-copy{display:flex;flex-direction:column;gap:2px}
+.table-label{font-size:11px;font-weight:800;letter-spacing:1.6px;color:#53657a}
+.table-caption{font-family:Georgia,serif;font-size:17px;color:var(--navy);line-height:1.2}
+.table-number{width:62px;height:62px;min-width:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-family:Georgia,serif;font-size:29px;font-weight:normal;box-shadow:0 4px 12px rgba(20,36,58,.2);border:3px solid #fff;outline:1px solid #cbd5e1}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.choice{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:12px 9px;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--text);margin:0;transition:border-color .2s,background .2s}
+.choice:has(input:checked){border-color:#8296ae;background:#f2f5f9;color:var(--navy)}
+.choice input{width:auto;margin:0;accent-color:var(--navy)}
+.notice{background:#f2f5f9;border:1px solid #e3e9f0;border-radius:11px;padding:15px;font-size:13px;color:#596575;margin-top:17px}
+.hidden{display:none!important}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin:25px 0}
+@media(max-width:430px){
+  main{margin-top:22px}
+  .card{padding:21px;border-radius:15px}
+  header{padding:36px 16px 32px}
+  .choices{grid-template-columns:1fr}
+  .choice{justify-content:flex-start;padding:13px}
+  .table-highlight{padding:13px}
+  .table-number{width:66px;height:66px;min-width:66px;font-size:31px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Giovanna &amp; Guilherme</h1>
+<p>17 · 07 · 2027</p>
+</header>
+<main>
+<section class="card">
+<h2>Confirmação de presença</h2>
+<p>Será uma alegria celebrar esse momento com você!</p>
+<p class="muted">Digite o código que recebeu junto ao seu convite para consultar e confirmar sua presença.</p>
+<form id="lookupForm">
+<label for="accessCode">Código do convite</label>
+<input id="accessCode" type="text" autocomplete="off" placeholder="Digite seu código" required minlength="12">
+<button class="full" id="lookupButton" type="submit">Consultar convite</button>
+</form>
+<p id="statusMessage" role="status" aria-live="polite"></p>
+</section>
+
+<section id="responseCard" class="card hidden">
+<h2 id="inviteTitle">Seu convite</h2>
+<p id="inviteIntro" class="muted"></p>
+<div id="peopleList"></div>
+<div id="familyNotice" class="notice hidden">As mesas serão organizadas com carinho para que os integrantes do mesmo convite possam aproveitar a celebração juntos. Caso apareçam mesas diferentes, faremos os ajustes necessários para acomodar o grupo próximo.</div>
+<button class="full" id="saveButton" type="button">Salvar confirmações</button>
+<p id="saveMessage" class="muted" role="status" aria-live="polite"></p>
+</section>
+<p class="footer">Giovanna &amp; Guilherme · 17.07.2027</p>
+</main>
+<script>
+const SUPABASE_URL="https://wcuexfoaqvvppjebsoxy.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_scP_5CLFw4879gdlwrSykg_YyHsAtvT";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let currentCode="";
+let currentInvite=null;
+let answers={};
+
+function message(text){$("statusMessage").textContent=text}
+function saveMessage(text){$("saveMessage").textContent=text}
+function hideResponse(){$("responseCard").classList.add("hidden");$("peopleList").replaceChildren();currentInvite=null;answers={}}
+function makePerson(member,index){
+  const wrap=document.createElement("div");wrap.className="person";
+  const name=document.createElement("div");name.className="person-name";name.textContent=member.full_name||"Convidado";
+  wrap.append(name);
+  if(member.table_number!==null&&member.table_number!==undefined){
+    const table=document.createElement("div");table.className="table-highlight";
+    const number=document.createElement("div");number.className="table-number";number.textContent=member.table_number;
+    const copy=document.createElement("div");copy.className="table-copy";
+    const heading=document.createElement("div");heading.className="table-label";heading.textContent="SUA MESA É";
+    const caption=document.createElement("div");caption.className="table-caption";caption.textContent="Esperamos você lá!";
+    copy.append(heading,caption);table.append(number,copy);wrap.append(table);
+  }
+  const choices=document.createElement("div");choices.className="choices";
+  const options=[
+    {value:"confirmed",label:"Confirmar presença"},
+    {value:"declined",label:"Não poderei comparecer"}
+  ];
+  options.forEach(option=>{
+    const label=document.createElement("label");label.className="choice";
+    const radio=document.createElement("input");radio.type="radio";radio.name="person_"+member.id;radio.value=option.value;
+    const previous=member.attendance_status;
+    radio.checked=(previous==="confirmed"||previous==="declined")?previous===option.value:option.value==="confirmed";
+    radio.addEventListener("change",()=>{answers[member.id]=option.value});
+    const text=document.createElement("span");text.textContent=option.label;
+    label.append(radio,text);choices.append(label);
+  });
+  wrap.append(choices);
+  answers[member.id]=member.attendance_status==="declined"?"declined":"confirmed";
+  return wrap;
+}
+
+$("lookupForm").addEventListener("submit",async e=>{
+  e.preventDefault();hideResponse();
+  currentCode=$("accessCode").value.trim().toUpperCase();
+  if(!currentCode){message("Digite o código do convite.");return}
+  $("lookupButton").disabled=true;message("Consultando seu convite...");
+  try{
+    const {data,error}=await db.rpc("lookup_rsvp_guest",{p_access_code:currentCode});
+    if(error){message("Não foi possível consultar o convite: "+error.message);return}
+    if(!data){message("Não encontramos esse código. Confira e tente novamente.");return}
+    let members=[];
+    if(data.invite_type==="group"){
+      members=Array.isArray(data.family_members)?data.family_members:[];
+      $("inviteTitle").textContent=data.family_name||"Convite em grupo";
+      $("inviteIntro").textContent="Este convite inclui as pessoas abaixo. Selecione uma resposta para cada integrante.";
+      $("familyNotice").classList.remove("hidden");
+    }else{
+      members=Array.isArray(data.family_members)?data.family_members:[{
+        id:data.id,full_name:data.full_name,attendance_status:data.attendance_status
+      }];
+      $("inviteTitle").textContent="Seu convite";
+      $("inviteIntro").textContent="Selecione sua resposta de confirmação de presença.";
+      $("familyNotice").classList.add("hidden");
+    }
+    if(!members.length){message("Este convite ainda não possui convidados vinculados. Entre em contato com os noivos.");return}
+    currentInvite={type:data.invite_type||"individual",members};
+    members.forEach((member,index)=>$("peopleList").append(makePerson(member,index)));
+    $("responseCard").classList.remove("hidden");
+    saveMessage("");
+    message("Convite localizado com sucesso!");
+    $("responseCard").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(err){message("Ocorreu um erro ao consultar o convite. Tente novamente.")}
+  finally{$("lookupButton").disabled=false}
+});
+
+$("saveButton").addEventListener("click",async()=>{
+  if(!currentInvite||!currentCode)return;
+  $("saveButton").disabled=true;saveMessage("Salvando suas respostas...");
+  try{
+    let result;
+    if(currentInvite.type==="group"){
+      const responses=currentInvite.members.map(member=>({
+        guest_id:member.id,
+        attendance_status:answers[member.id]||"confirmed"
+      }));
+      result=await db.rpc("submit_group_rsvp_response",{
+        p_access_code:currentCode,
+        p_responses:responses
+      });
+    }else{
+      const member=currentInvite.members[0];
+      result=await db.rpc("submit_rsvp_response",{
+        p_access_code:currentCode,
+        p_status:answers[member.id]||"confirmed"
+      });
+    }
+    if(result.error){saveMessage("Não foi possível salvar: "+result.error.message);return}
+    if(result.data!==true){saveMessage("Não foi possível confirmar as respostas. Confira o código e tente novamente.");return}
+    saveMessage("Suas respostas foram registradas com sucesso. Agradecemos por confirmar sua presença!");
+  }catch(err){saveMessage("Ocorreu um erro ao salvar. Tente novamente.")}
+  finally{$("saveButton").disabled=false}
+});
+</script>
+</body>
+</html>
